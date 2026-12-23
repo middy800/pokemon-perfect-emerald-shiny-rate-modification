@@ -4,6 +4,33 @@
 
 This document records a successful approach to increasing the shiny encounter probability in the GBA ROM hack Perfect Emerald v5.5 PSS. It is intended for ROM hackers, players with their own compatible ROM, and assistants performing later reverse engineering. It contains no ROM, game assets, save files, or personal information.
 
+## Download: verified 1:8 patches
+
+These patches reproduce the audited Perfect Emerald v5.5 PSS modified build byte-for-byte from the matching unmodified ROM. Both contain only binary changes, not a complete ROM or save file.
+
+- **[Download BPS patch (recommended)](patches/Perfect_Emerald_v5.5_PSS_Shiny_1in8.bps)** — 3,276 bytes; validates the input and output CRC32.
+- [Download IPS32 patch](patches/Perfect_Emerald_v5.5_PSS_Shiny_1in8.ips32) — 3,273 bytes; requires a patcher that explicitly supports IPS32. Ordinary IPS cannot address all of the required offsets in this 32 MiB ROM.
+
+### Required base ROM and expected result
+
+| Property | Unmodified input | Patched output |
+| --- | --- | --- |
+| Version | Perfect Emerald v5.5 PSS | Perfect Emerald v5.5 PSS, approximately 1:8 |
+| Size | 33,554,432 bytes | 33,554,432 bytes |
+| CRC32 | `61A42E25` | `DF3FF31B` |
+| SHA-256 | `f2f5596e0dfbc9733b17a9aca855210bd2724eeb92cc6ff2c093b9c8fdf13d6a` | `a570b8df20e706dabaddffa93cd056aa89c29a003c11dbb098f6795f013a496a` |
+
+Both patches were independently decoded and applied to the matching input. Each produced the exact audited output (zero differing bytes). The base fingerprint identifies the supplied compatible input, not every public release with the same filename.
+
+### How to apply
+
+1. Back up your ROM and save. Check the original ROM against the input fingerprint above.
+2. Open [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) or [Floating IPS](https://github.com/Alcaro/Flips) for the BPS patch.
+3. Select the matching unmodified ROM and the **BPS** patch; apply it to a new file.
+4. Verify that the result has CRC32 `DF3FF31B` and the SHA-256 shown above.
+
+Use just one patch, not both. See the coverage matrix below for the tested encounter paths and known limitations (including fixed NPC trades). No individual encounter is guaranteed shiny, and a complete new emulator playthrough was not performed for this patch packaging step.
+
 ## Quick answers: how to change shiny odds in Perfect Emerald
 
 - **Can Perfect Emerald shiny odds be increased to 1/8, 1/64 or another custom rate?** Yes, through a coordinated PID reroll modification. See sections 2–5 for probability calculations and the separate creation paths.
@@ -28,7 +55,7 @@ The audited build meets this goal to the extent described in the evidence table 
 | Description | Approximately 1:8 modified build, with wild encounter verification |
 | Format | GBA ROM; ARM7TDMI, Thumb code; little endian |
 
-The SHA-256 identifies the **already modified, audited build**, not an original public release. The pristine 1:256 hack was not independently fingerprinted in this audit. Other builds, PSS variants, translations and patches may move code or change its meaning. A filename is not a version check.
+The SHA-256 identifies the **already modified, audited build**, not an original public release. The original audit did not independently fingerprint the pristine 1:256 hack. The compatible input subsequently used to construct the verified patches is fingerprinted in the download section above. Other builds, PSS variants, translations and patches may move code or change its meaning. A filename is not a version check.
 
 All addresses in this guide are **hexadecimal file offsets** unless explicitly called RAM or CPU addresses. Add 0x08000000 for the corresponding mapped GBA ROM address; Thumb function pointers have bit zero set. For example, file offset 0x1FFDFD0 corresponds to CPU address 0x09FFDFD0 and Thumb pointer 0x09FFDFD1.
 
@@ -252,7 +279,7 @@ Small player samples are corroboration, not statistical proof of the advertised 
 
 ## 10. Checklist for reproducing the method on another copy or rate
 
-This is **not** a ready-to-apply binary patch for a pristine hack. The audited modified binary's offsets are a reference for locating and checking equivalent functions on another copy. They cannot reconstruct missing hooks merely by editing three constants in the original game.
+This section is an offset guide, not a universal ready-to-apply binary patch for arbitrary copies of the hack. The downloadable patches above are suitable only for the matching input fingerprint. The audited modified binary's offsets are a reference for locating and checking equivalent functions on another copy. They cannot reconstruct missing hooks merely by editing three constants in the original game.
 
 1. Back up the input ROM and save separately. Record the input hash and size.
 2. Locate the original shiny predicate and verify the actual boundary.
